@@ -2,7 +2,9 @@ package dev.tassis.emotecraftcompat.compat;
 
 import dev.tassis.emotecraftcompat.EmotecraftCompatMod;
 import io.github.kosmx.bendylib.ModelPartAccessor;
+import io.github.kosmx.bendylib.MutableCuboid;
 import io.github.kosmx.bendylib.impl.BendableCuboid;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
 
@@ -69,6 +71,14 @@ public final class PlayerAnimatorBendCompat {
         LAYER_SOURCES.clear();
     }
 
+    public static void resetUncopiedBends(HumanoidModel<?> sourceModel, HumanoidModel<?> targetModel) {
+        resetTargetBendIfSourceInactive(sourceModel.body, targetModel.body);
+        resetTargetBendIfSourceInactive(sourceModel.leftArm, targetModel.leftArm);
+        resetTargetBendIfSourceInactive(sourceModel.rightArm, targetModel.rightArm);
+        resetTargetBendIfSourceInactive(sourceModel.leftLeg, targetModel.leftLeg);
+        resetTargetBendIfSourceInactive(sourceModel.rightLeg, targetModel.rightLeg);
+    }
+
     static synchronized LayerSource getLayerSource(ModelPart modelPart) {
         return modelPart == null ? null : LAYER_SOURCES.get(modelPart);
     }
@@ -88,6 +98,24 @@ public final class PlayerAnimatorBendCompat {
 
     private static String normalize(String partName) {
         return partName == null ? "" : partName.replace("_", "").toLowerCase(Locale.ROOT);
+    }
+
+    private static void resetTargetBendIfSourceInactive(ModelPart sourcePart, ModelPart targetPart) {
+        MutableCuboid sourceCuboid = ModelPartAccessor.optionalGetCuboid(sourcePart, 0).orElse(null);
+        MutableCuboid targetCuboid = ModelPartAccessor.optionalGetCuboid(targetPart, 0).orElse(null);
+        resetUncopiedBend(sourceCuboid, targetCuboid);
+    }
+
+    static void resetUncopiedBend(MutableCuboid sourceCuboid, MutableCuboid targetCuboid) {
+        var sourceActive = sourceCuboid == null ? null : sourceCuboid.getActiveMutator();
+        if (sourceActive != null && "bend".equals(sourceActive.getA())) {
+            return;
+        }
+
+        var targetActive = targetCuboid == null ? null : targetCuboid.getActiveMutator();
+        if (targetActive != null && "bend".equals(targetActive.getA())) {
+            targetCuboid.getAndActivateMutator(null);
+        }
     }
 
     private static void logRepairFailure(String partName) {

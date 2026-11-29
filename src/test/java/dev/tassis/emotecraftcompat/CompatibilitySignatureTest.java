@@ -1,6 +1,7 @@
 package dev.tassis.emotecraftcompat;
 
 import dev.tassis.emotecraftcompat.mixin.OptionalCompatMixinPlugin;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import org.junit.jupiter.api.Test;
 
@@ -65,6 +66,19 @@ class CompatibilitySignatureTest {
         assertTrue(plugin.shouldApplyMixin(
                 bendHelper.getName(),
                 "dev.tassis.emotecraftcompat.mixin.PlayerAnimatorBendHelperMixin"
+        ));
+    }
+
+    @Test
+    void humanoidModelExposesOneModelCopyMethodAndEnablesResetMixin() {
+        long matchingMethods = java.util.Arrays.stream(HumanoidModel.class.getDeclaredMethods())
+                .filter(method -> method.getReturnType() == void.class)
+                .filter(method -> java.util.Arrays.equals(method.getParameterTypes(), new Class<?>[] {HumanoidModel.class}))
+                .count();
+        assertEquals(1, matchingMethods);
+        assertTrue(new OptionalCompatMixinPlugin().shouldApplyMixin(
+                HumanoidModel.class.getName(),
+                "dev.tassis.emotecraftcompat.mixin.HumanoidModelBendCopyMixin"
         ));
     }
 

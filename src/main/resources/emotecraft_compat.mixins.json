@@ -9,6 +9,7 @@
   ],
   "client": [
     "EMFAnimationEntityContextMixin",
+    "HumanoidModelBendCopyMixin",
     "PlayerModelLayerBendMixin",
     "PlayerAnimatorAnimationApplierMixin",
     "PlayerAnimatorBendHelperMixin"

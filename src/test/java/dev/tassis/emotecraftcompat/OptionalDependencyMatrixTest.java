@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OptionalDependencyMatrixTest {
     private static final String EMF_MIXIN = "compat.EMFAnimationEntityContextMixin";
     private static final String SERVER_SYNC_MIXIN = "compat.EmotecraftConfigurationSyncMixin";
+    private static final String ARMOR_MIXIN = "compat.HumanoidModelBendCopyMixin";
     private static final String LAYER_MIXIN = "compat.PlayerModelLayerBendMixin";
     private static final String APPLIER_MIXIN = "compat.PlayerAnimatorAnimationApplierMixin";
     private static final String BEND_HELPER_MIXIN = "compat.PlayerAnimatorBendHelperMixin";
@@ -85,10 +86,12 @@ class OptionalDependencyMatrixTest {
 
     private static void assertBendMixins(boolean expected, Predicate<String> loaded) {
         if (expected) {
+            assertTrue(applies(ARMOR_MIXIN, loaded));
             assertTrue(applies(LAYER_MIXIN, loaded));
             assertTrue(applies(APPLIER_MIXIN, loaded));
             assertTrue(applies(BEND_HELPER_MIXIN, loaded));
         } else {
+            assertFalse(applies(ARMOR_MIXIN, loaded));
             assertFalse(applies(LAYER_MIXIN, loaded));
             assertFalse(applies(APPLIER_MIXIN, loaded));
             assertFalse(applies(BEND_HELPER_MIXIN, loaded));
